@@ -416,28 +416,39 @@ def sc_mu(d):
     txt(d, 380, 374, '楚荊也　穀楮也　含桃櫻桃也　榝欓茱萸也', 12, FADE)
     seal(d, 676, 116)
 
+def inchworm(d, x, y, w, h, col=INK):
+    """尺蠖：拱形一体，头尾各一点。"""
+    pts = []
+    for i in range(21):
+        t = i / 20.0
+        pts.append((x + w * t, y - h * math.sin(math.pi * t) ** 0.8))
+    ink(d, pts, w=2.2, col=col)
+    for k in range(1, 9):
+        t = k / 9.0
+        px = x + w * t
+        py = y - h * math.sin(math.pi * t) ** 0.8
+        dy = -h * math.pi * math.cos(math.pi * t) * 0.8 * math.sin(math.pi * t) ** -0.2
+        dx = w
+        n = (dx * dx + dy * dy) ** 0.5
+        ux, uy = -dy / n, dx / n
+        ink(d, [(px - ux * 6, py - uy * 6), (px + ux * 6, py + uy * 6)], w=0.8, col=FADE)
+    dot(d, x, y, 2.8, col)
+    dot(d, x + w, y, 2.8, col)
+
+
 def sc_chong(d):
-    """015 释虫：一叶四据，虫豸分界。"""
-    # 叶
-    ink(d, [(120, 250), (300, 196), (480, 250), (300, 306), (120, 250)], w=1.8)
-    ink(d, [(300, 196), (300, 306)], w=1.0, col=FADE)
-    ink(d, [(120, 250), (480, 250)], w=0.9, col=FADE)
-    txt(d, 300, 176, '螟　食葉', 13, INK, True)
-    txt(d, 300, 326, '蟊　食根', 13, INK, True)
-    txt(d, 148, 244, '賊', 15, INK, True)
-    txt(d, 452, 244, '蟓', 15, INK, True)
-    dot(d, 300, 210, 2.6)
-    txt(d, 88, 244, '食節', 10, FADE)
-    txt(d, 500, 244, '食心', 10, FADE)
-    # 虫 / 豸
-    d.ellipse([108 * SS, 344 * SS, 142 * SS, 356 * SS], outline=INK, width=int(1.4 * SS))
-    for k in range(4):
-        ink(d, [(112 + k * 9, 352), (108 + k * 9, 366)], w=1.0, col=FADE)
-    txt(d, 96, 392, '有足謂之蟲', 10, FADE, anchor='lm')
-    ink(d, [(300, 360), (350, 360)], w=1.4, col=FADE)
-    txt(d, 300, 392, '無足謂之豸', 10, FADE, anchor='lm')
-    caption(d, 690, 96, '釋蟲第十五　據處立名', size=15)
-    seal(d, 690, 290)
+    """015 释虫：尺蠖之屈伸——四态一进。"""
+    txt(d, 380, 34, '釋蟲第十五　屈而後伸', 14, FADE)
+    for (x, w, h) in [(96, 76, 6), (256, 76, 20), (416, 76, 28), (576, 76, 12)]:
+        inchworm(d, x, 246, w, h)
+    ink(d, [(90, 282), (664, 282)], w=1.2, col=ZHE)
+    ink(d, [(654, 275), (664, 282)], w=1.2, col=ZHE)
+    ink(d, [(654, 289), (664, 282)], w=1.2, col=ZHE)
+    txt(d, 380, 302, '一屈一伸，而後有進', 12, FADE)
+    ink(d, [(56, 318), (704, 318)], w=1.0, col=(200, 188, 172))
+    txt(d, 380, 340, '蟬／蜩／馬蜩／蚻／蟪蛄／蛁蟟——一物七名', 12, FADE)
+    txt(d, 380, 362, '螽蝗蚯蚓，蜿蟺引无也', 11, FADE)
+    seal(d, 676, 116)
 
 def sc_yu(d):
     """016 释鱼：一尾鱼，枕丁尾丙；四名递转。"""
