@@ -1,0 +1,138 @@
+{
+ "total": 19,
+ "items": [
+  {
+   "no": 1,
+   "name": "释诂",
+   "class": "同义",
+   "num": "一",
+   "count": null
+  },
+  {
+   "no": 2,
+   "name": "释言",
+   "class": "同义",
+   "num": "二",
+   "count": null
+  },
+  {
+   "no": 3,
+   "name": "释训",
+   "class": "同义",
+   "num": "三",
+   "count": null
+  },
+  {
+   "no": 4,
+   "name": "释亲",
+   "class": "名物",
+   "num": "四",
+   "count": null
+  },
+  {
+   "no": 5,
+   "name": "释室",
+   "class": "名物",
+   "num": "五",
+   "count": null
+  },
+  {
+   "no": 6,
+   "name": "释器",
+   "class": "名物",
+   "num": "六",
+   "count": null
+  },
+  {
+   "no": 7,
+   "name": "释乐",
+   "class": "名物",
+   "num": "七",
+   "count": null
+  },
+  {
+   "no": 8,
+   "name": "释天",
+   "class": "名物",
+   "num": "八",
+   "count": null
+  },
+  {
+   "no": 9,
+   "name": "释地",
+   "class": "名物",
+   "num": "九",
+   "count": null
+  },
+  {
+   "no": 10,
+   "name": "释丘",
+   "class": "名物",
+   "num": "十",
+   "count": null
+  },
+  {
+   "no": 11,
+   "name": "释山",
+   "class": "名物",
+   "num": "十一",
+   "count": null
+  },
+  {
+   "no": 12,
+   "name": "释水",
+   "class": "名物",
+   "num": "十二",
+   "count": null
+  },
+  {
+   "no": 13,
+   "name": "释草",
+   "class": "名物",
+   "num": "十三",
+   "count": null
+  },
+  {
+   "no": 14,
+   "name": "释木",
+   "class": "名物",
+   "num": "十四",
+   "count": null
+  },
+  {
+   "no": 15,
+   "name": "释虫",
+   "class": "名物",
+   "num": "十五",
+   "count": null
+  },
+  {
+   "no": 16,
+   "name": "释鱼",
+   "class": "名物",
+   "num": "十六",
+   "count": null
+  },
+  {
+   "no": 17,
+   "name": "释鸟",
+   "class": "名物",
+   "num": "十七",
+   "count": null
+  },
+  {
+   "no": 18,
+   "name": "释兽",
+   "class": "名物",
+   "num": "十八",
+   "count": null
+  },
+  {
+   "no": 19,
+   "name": "释畜",
+   "class": "名物",
+   "num": "十九",
+   "count": null
+  }
+ ]
+}

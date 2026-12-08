@@ -1,0 +1,510 @@
+# -*- coding: utf-8 -*-
+"""图一：纸本（1328×699），Pillow 分层手绘。
+画布 760×400，三倍超采（SS=3），落盘 resize 1328×699。
+五色：纸(245,238,222) 墨(52,48,44) 淡(118,112,102) 赭(164,92,48) 白(250,247,240)
+用法：python3 scripts/fig/scene.py [n...]
+"""
+import os, sys, random
+from PIL import Image, ImageDraw, ImageFont
+
+SERIF = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc'
+SERIF_B = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc'
+W, H, SS = 760, 400, 3
+KW = 0.95
+PAPER = (245, 238, 222)
+INK = (52, 48, 44)
+FADE = (118, 112, 102)
+ZHE = (164, 92, 48)
+WHITE = (250, 247, 240)
+
+def canvas():
+    img = Image.new('RGB', (int(W * SS), int(H * SS)), PAPER)
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(20261208)
+    for _ in range(int(9000 * KW)):
+        x, y = rnd.randrange(img.width), rnd.randrange(img.height)
+        c = rnd.randrange(18)
+        d.point((x, y), fill=(236 - c, 229 - c, 212 - c))
+    for _ in range(240):
+        x, y = rnd.randrange(img.width), rnd.randrange(img.height)
+        r = rnd.randrange(30, 130) * SS // 3
+        d.ellipse([x - r, y - r, x + r, y + r], outline=(238, 231, 214))
+    return img, d
+
+def P(x, y):
+    return (int(x * SS), int(y * SS))
+
+def ink(d, pts, w=2.2, col=INK, jit=0.7):
+    """折线笔触：带轻微抖动，两遍叠画。"""
+    rnd = random.Random(hash(tuple(pts[:3])) % 99991)
+    for k in range(2):
+        pp = []
+        for (x, y) in pts:
+            pp.append(P(x + rnd.uniform(-jit, jit), y + rnd.uniform(-jit, jit)))
+        d.line(pp, fill=col, width=max(1, int(w * SS * 0.7)))
+
+def box(d, x0, y0, x1, y1, w=1.8, col=INK):
+    pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+    ink(d, pts, w=w, col=col)
+
+def dot(d, x, y, r=3, col=ZHE):
+    d.ellipse([x * SS - r * SS, y * SS - r * SS, x * SS + r * SS, y * SS + r * SS], fill=col)
+
+def txt(d, x, y, s, size=22, col=INK, bold=False, anchor='mm'):
+    f = ImageFont.truetype(SERIF_B if bold else SERIF, int(size * SS))
+    d.text((x * SS, y * SS), s, font=f, fill=col, anchor=anchor)
+
+def caption(d, x, y, s, size=15, col=FADE):
+    """竖排题款，右列先读。"""
+    f = ImageFont.truetype(SERIF, int(size * SS))
+    for i, ch in enumerate(s):
+        d.text((x * SS, (y + i * size * 1.12) * SS), ch, font=f, fill=col, anchor='mt')
+
+def seal(d, x, y, s=26):
+    d.rectangle([x * SS, y * SS, (x + s) * SS, (y + s) * SS], fill=ZHE)
+    f = ImageFont.truetype(SERIF, int(s * 0.62 * SS))
+    d.text(((x + s / 2) * SS, ((y + s * 0.28) * SS)), '潤', font=f, fill=PAPER, anchor='mm')
+    d.text(((x + s / 2) * SS, ((y + s * 0.74) * SS)), '澤', font=f, fill=PAPER, anchor='mm')
+
+# ---------- 五个场景 ----------
+
+def sc_gui(d):
+    """001 释诂：左列尔雅八字、右列广雅八字，中间一「始」相接。"""
+    txt(d, 380, 34, '釋詁第一　左立例　右接例', 14, FADE)
+    box(d, 272, 172, 328, 220, w=2.4)
+    txt(d, 300, 196, '始', 25, INK, True)
+    left = ['初', '哉', '首', '基', '肇', '祖', '元', '胎']
+    right = ['古', '昔', '先', '創', '作', '造', '朔', '業']
+    ys = [70 + i * 36 for i in range(8)]
+    for i, ch in enumerate(left):
+        y = ys[i]
+        txt(d, 104, y, ch, 20, INK)
+        ink(d, [(124, y), (272, 196)], w=1.1, col=FADE, jit=0.35)
+        dot(d, 104, y + 15, 2.0, FADE)
+    for i, ch in enumerate(right):
+        y = ys[i]
+        txt(d, 596, y, ch, 20, INK)
+        ink(d, [(576, y), (328, 196)], w=1.1, col=ZHE, jit=0.35)
+        dot(d, 596, y + 15, 2.0, ZHE)
+    txt(d, 104, 380, '爾雅　八字', 12, FADE)
+    txt(d, 596, 380, '廣雅　十七字', 12, ZHE)
+    seal(d, 676, 300)
+
+def sc_yan(d):
+    """002 释言：两路一长一短，汇于「返」。"""
+    ink(d, [(70, 300), (170, 300), (250, 250), (330, 200), (400, 196)], w=2.2)
+    ink(d, [(70, 120), (150, 120), (215, 165), (330, 190), (400, 196)], w=1.6, col=FADE)
+    txt(d, 78, 300, '還', 26, INK, True)
+    txt(d, 78, 120, '復', 26, INK, True)
+    box(d, 400, 172, 476, 220, w=2.4)
+    txt(d, 438, 196, '返', 26, INK, True)
+    ink(d, [(330, 196), (400, 196)], w=1.4, col=FADE)
+    caption(d, 600, 96, '釋言第二　還復同訓　一緩一促')
+    seal(d, 640, 292)
+
+def sc_xun(d):
+    """003 释训：叠字成影。"""
+    box(d, 190, 120, 330, 260, w=1.6, col=FADE)
+    box(d, 210, 132, 350, 272, w=2.2, col=INK)
+    txt(d, 280, 202, '穆穆', 30, INK, True)
+    ink(d, [(350, 150), (400, 120)], w=1.2, col=FADE)
+    ink(d, [(350, 250), (400, 280)], w=1.2, col=FADE)
+    txt(d, 470, 120, '敬', 24, INK, True)
+    txt(d, 470, 280, '敬', 24, INK, True)
+    ink(d, [(470, 152), (470, 244)], w=1, col=FADE)
+    caption(d, 600, 96, '釋訓第三　一字疊而成貌　穆穆是和之敬')
+    seal(d, 640, 292)
+
+def sc_qin(d):
+    """004 释亲：一己三党。"""
+    cx, cy = 240, 214
+    box(d, cx - 26, cy - 20, cx + 26, cy + 20, w=2.2)
+    txt(d, cx, cy - 1, '己', 22, INK, True)
+    ink(d, [(cx, cy - 20), (cx, 104)], w=2.0)
+    ink(d, [(cx - 20, cy + 16), (144, 292)], w=1.8)
+    ink(d, [(cx + 20, cy + 16), (352, 292)], w=1.8)
+    for x, y, s in ((cx, 90, '宗族'), (110, 300, '母黨'), (370, 300, '妻黨')):
+        box(d, x - 34, y - 15, x + 34, y + 15, w=1.4, col=FADE)
+        txt(d, x, y, s, 17, INK)
+    caption(d, 600, 96, '釋親第四　一己三黨　線盡見位')
+    seal(d, 640, 292)
+
+def sc_gong(d):
+    """005 宫室：一堂四向的剖面。"""
+    ink(d, [(60, 320), (700, 320)], w=1.2, col=FADE)
+    # 门
+    box(d, 96, 190, 136, 320, w=2.0)
+    txt(d, 116, 130, '門', 20, INK)
+    # 屏
+    box(d, 160, 250, 184, 320, w=1.6, col=FADE)
+    txt(d, 172, 232, '屏', 16, FADE)
+    # 庭
+    ink(d, [(200, 320), (200, 320)], w=1)
+    txt(d, 240, 340, '庭', 18, FADE)
+    # 堂
+    box(d, 300, 150, 520, 320, w=2.4)
+    ink(d, [(300, 150), (410, 90), (520, 150)], w=1.8)
+    txt(d, 410, 168, '堂', 24, INK, True)
+    # 室
+    box(d, 520, 190, 640, 320, w=2.0)
+    txt(d, 580, 210, '室', 22, INK, True)
+    # 六步：门外趋、中庭走、大路上奔
+    txt(d, 80, 356, '門外　趨', 14, FADE)
+    txt(d, 226, 356, '中庭　走', 14, FADE)
+    txt(d, 470, 356, '大路　奔', 14, FADE)
+    caption(d, 690, 110, '釋宮第五　以地定步', size=16)
+    seal(d, 690, 290)
+
+def sc_qi(d):
+    """006 释器：三鼎并列，金分二等。"""
+    # 鼐（绝大）
+    box(d, 96, 196, 216, 300, w=2.2)
+    ink(d, [(100, 196), (104, 170), (132, 170), (136, 196)], w=1.5)
+    ink(d, [(176, 196), (180, 170), (208, 170), (212, 196)], w=1.5)
+    ink(d, [(110, 300), (104, 326)], w=1.5)
+    ink(d, [(156, 300), (156, 328)], w=1.5)
+    ink(d, [(202, 300), (208, 326)], w=1.5)
+    txt(d, 156, 252, '鼐', 30, INK, True)
+    txt(d, 156, 344, '絕大', 14, FADE)
+    # 鼒（圆弇上）
+    ink(d, [(300, 236), (312, 208), (348, 198), (388, 208), (400, 236)], w=1.9)
+    box(d, 300, 236, 400, 300, w=1.9)
+    ink(d, [(324, 300), (320, 322)], w=1.3)
+    ink(d, [(376, 300), (380, 322)], w=1.3)
+    txt(d, 350, 268, '鼒', 26, INK, True)
+    txt(d, 350, 344, '圓弇上', 14, FADE)
+    # 釴（附耳外）
+    box(d, 470, 206, 570, 300, w=1.9)
+    box(d, 448, 208, 468, 240, w=1.4, col=ZHE)
+    box(d, 572, 208, 592, 240, w=1.4, col=ZHE)
+    ink(d, [(492, 300), (488, 324)], w=1.3)
+    ink(d, [(548, 300), (552, 324)], w=1.3)
+    txt(d, 520, 264, '釴', 26, INK, True)
+    txt(d, 520, 344, '附耳外', 14, FADE)
+    ink(d, [(96, 366), (560, 366)], w=0.9, col=FADE)
+    txt(d, 100, 380, '金　璗／其美者鏐　　銀／其美者鐐', 11, FADE, anchor='lm')
+    caption(d, 690, 96, '釋器第六　形質分名', size=16)
+    seal(d, 690, 290)
+
+def sc_yue(d):
+    """007 释乐：五音两号，大小二鼓，独作四名。"""
+    names = [('宮', '重'), ('商', '敏'), ('角', '經'), ('徵', '迭'), ('羽', '柳')]
+    for i, (a, b) in enumerate(names):
+        x = 70 + i * 96
+        box(d, x, 92, x + 76, 148, w=1.6)
+        txt(d, x + 38, 120, a, 22, INK, True)
+        txt(d, x + 38, 172, b, 16, FADE)
+        ink(d, [(x + 38, 148), (x + 38, 160)], w=0.9, col=FADE)
+    txt(d, 70, 204, '正名定其位　別名記其用', 12, FADE, anchor='lm')
+    # 大鼓 鼖
+    ink(d, [(110, 300), (110, 252), (168, 236), (226, 252), (226, 300)], w=2.0)
+    ink(d, [(110, 300), (226, 300)], w=2.0)
+    txt(d, 168, 280, '鼖', 20, INK, True)
+    txt(d, 168, 322, '大鼓', 13, FADE)
+    # 小鼓 應
+    ink(d, [(276, 300), (276, 268), (306, 258), (336, 268), (336, 300)], w=1.6)
+    ink(d, [(276, 300), (336, 300)], w=1.6)
+    txt(d, 306, 288, '應', 14, INK, True)
+    txt(d, 306, 322, '小者', 13, FADE)
+    ink(d, [(380, 366), (640, 366)], w=0.9, col=FADE)
+    txt(d, 100, 380, '徒鼓瑟謂之步　徒吹謂之和　徒歌謂之謠　徒擊鼓謂之咢', 10, FADE, anchor='lm')
+    caption(d, 690, 96, '釋樂第七　一音兩號', size=16)
+    seal(d, 690, 290)
+
+def sc_tian(d):
+    """008 释天：一天弧，四时四色，中为玉烛。"""
+    import math
+    cx, cy, r = 380, 330, 300
+    pts = []
+    for i in range(41):
+        a = math.pi + i * math.pi / 40
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    ink(d, pts, w=1.8, col=FADE)
+    txt(d, 380, 150, '蒼', 30, INK, True)
+    txt(d, 380, 186, '穹蒼・蒼天', 13, FADE)
+    cells = [('青陽', '春', 96, 96), ('朱明', '夏', 540, 96),
+             ('白藏', '秋', 96, 268), ('玄英', '冬', 540, 268)]
+    for (nm, ss, x, y) in cells:
+        box(d, x, y, x + 96, y + 52, w=1.4, col=FADE)
+        txt(d, x + 48, y + 22, nm, 19, INK, True)
+        txt(d, x + 48, y + 42, ss, 12, FADE)
+    dot(d, 380, 262, 3.4)
+    txt(d, 380, 284, '玉燭', 15, ZHE)
+    txt(d, 380, 306, '四氣和', 11, FADE)
+    caption(d, 690, 96, '釋天第八　四時以象', size=16)
+    seal(d, 690, 290)
+
+def sc_di(d):
+    """009 释地：四水横界，州名散置。"""
+    import math
+    for y, nm in ((126, '河'), (188, '濟'), (250, '漢'), (312, '江')):
+        pts = []
+        for k in range(0, 141):
+            x = 64 + k * 4
+            pts.append((x, y + 3.2 * math.sin(k / 11.0)))
+        ink(d, pts, w=1.5, col=FADE)
+        txt(d, 640, y, nm, 13, FADE)
+    txt(d, 300, 108, '冀', 20, INK, True)
+    txt(d, 140, 108, '雝', 18, INK)
+    txt(d, 470, 108, '幽', 16, INK)
+    txt(d, 200, 170, '豫', 16, INK)
+    txt(d, 400, 170, '兗', 16, INK)
+    txt(d, 540, 170, '徐', 15, FADE)
+    txt(d, 180, 232, '荊', 15, INK)
+    txt(d, 360, 336, '楊', 15, INK)
+    txt(d, 140, 356, '九名之中八以水界　燕齊以國為界　是變例', 11, FADE, anchor='lm')
+    caption(d, 690, 96, '釋地第九　以水為界', size=16)
+    seal(d, 690, 290)
+
+def sc_qiu(d):
+    """010 释丘：一成、再成、三成，绝高为京。"""
+    ink(d, [(70, 330), (700, 330)], w=1.2, col=FADE)
+    # 一成 敦丘
+    ink(d, [(96, 330), (132, 264), (214, 264), (250, 330)], w=1.8)
+    txt(d, 173, 298, '敦丘', 15, INK, True)
+    txt(d, 173, 350, '一成', 12, FADE)
+    # 再成 融丘（锐上）
+    ink(d, [(280, 330), (306, 292), (430, 292), (456, 330)], w=1.8)
+    ink(d, [(352, 292), (370, 252), (392, 292)], w=1.8)
+    txt(d, 380, 316, '融丘', 13, INK, True)
+    txt(d, 388, 350, '再成　銳上', 12, FADE)
+    # 三成 昆仑丘
+    ink(d, [(486, 330), (506, 294), (536, 294), (536, 264), (562, 264), (562, 234),
+            (576, 234), (576, 208), (590, 208), (590, 234), (604, 234), (604, 264),
+            (630, 264), (630, 294), (660, 294), (680, 330)], w=1.8)
+    txt(d, 584, 302, '崑崙丘', 12, INK, True)
+    txt(d, 584, 350, '三成', 12, FADE)
+    ink(d, [(92, 366), (660, 366)], w=0.9, col=FADE)
+    txt(d, 100, 380, '絕高為京　非人為之丘　　天下名丘五　三在河南其二在河北', 10, FADE, anchor='lm')
+    caption(d, 690, 96, '釋丘第十　以形為名', size=15)
+    seal(d, 690, 290)
+
+def sc_shan(d):
+    """011 释山：五山各形，二戴相对。"""
+    # 崧：大而高
+    ink(d, [(86, 286), (122, 196), (150, 236), (176, 182), (214, 286)], w=1.9)
+    txt(d, 150, 306, '崧　大而高', 13, FADE)
+    # 岑：小而高
+    ink(d, [(244, 286), (270, 206), (296, 286)], w=1.7)
+    txt(d, 270, 306, '岑　小而高', 13, FADE)
+    # 峤：锐而高
+    ink(d, [(322, 286), (348, 158), (374, 286)], w=1.7)
+    txt(d, 348, 306, '嶠　銳而高', 13, FADE)
+    # 岿：小而众
+    for x0, x1, top in ((404, 440, 238), (448, 486, 216), (492, 530, 242)):
+        ink(d, [(x0, 286), ((x0 + x1) // 2, top), (x1, 286)], w=1.5)
+    txt(d, 462, 306, '巋　小而眾', 13, FADE)
+    # 石戴土 / 土戴石
+    ink(d, [(86, 372), (98, 344), (122, 344), (134, 372)], w=1.5)
+    ink(d, [(92, 344), (110, 322), (128, 344)], w=1.4, col=FADE)
+    txt(d, 110, 388, '石戴土　崔嵬', 11, FADE)
+    ink(d, [(176, 372), (188, 344), (212, 344), (224, 372)], w=1.5)
+    ink(d, [(174, 344), (186, 330), (214, 330), (226, 344)], w=1.4, col=FADE)
+    txt(d, 200, 388, '土戴石　砠', 11, FADE)
+    txt(d, 400, 344, '山東曰朝陽　山西曰夕陽', 11, FADE)
+    caption(d, 690, 96, '釋山第十一　形與相', size=16)
+    seal(d, 690, 290)
+
+def sc_shui(d):
+    """012 释水：五级递注，四洲递小。"""
+    import math
+    pts = [(72, 96), (140, 108), (196, 108), (236, 150), (300, 150), (340, 200),
+           (420, 200), (470, 246), (560, 246)]
+    ink(d, pts, w=2.0)
+    for (x, y, nm) in ((106, 88, '溪'), (168, 96, '谷'), (280, 140, '溝'),
+                       (400, 190, '澮'), (515, 236, '瀆')):
+        txt(d, x, y, nm, 15, INK, True)
+    for (x, y) in ((140, 112), (300, 152), (420, 202), (470, 244)):
+        dot(d, x, y + 6, 2.4)
+    for (x, y, r, nm) in ((80, 300, 26, '洲'), (150, 300, 17, '渚'),
+                          (206, 300, 11, '沚'), (250, 300, 6, '坻')):
+        d.ellipse([(x - r) * SS, (y - r * 0.55) * SS, (x + r) * SS, (y + r * 0.55) * SS],
+                  outline=FADE, width=max(1, int(1.6 * SS)))
+        txt(d, x, y + r * 0.55 + 16, nm, 12, FADE)
+    txt(d, 320, 300, '水中可居者曰洲　小洲曰渚　小渚曰沚　小沚曰坻', 11, FADE, anchor='lm')
+    caption(d, 690, 96, '釋水第十二　以次為名', size=16)
+    seal(d, 690, 290)
+
+def sc_cao(d):
+    """013 释草：一荷九名。"""
+    ink(d, [(60, 316), (560, 316)], w=1.2, col=FADE)
+    # 藕
+    d.ellipse([300 * SS, 322 * SS, 452 * SS, 366 * SS], outline=INK, width=int(1.8 * SS))
+    txt(d, 376, 346, '藕', 18, INK, True)
+    # 本 蔤（根茎上接）
+    ink(d, [(376, 322), (376, 300)], w=1.8)
+    txt(d, 400, 306, '蔤', 14, FADE)
+    # 茎 茄
+    ink(d, [(376, 300), (376, 148)], w=2.6)
+    txt(d, 394, 210, '茄', 16, FADE)
+    # 叶 蕸
+    d.ellipse([236 * SS, 176 * SS, 356 * SS, 214 * SS], outline=INK, width=int(1.6 * SS))
+    ink(d, [(376, 216), (350, 200)], w=1.2, col=FADE)
+    txt(d, 296, 168, '蕸', 16, INK, True)
+    # 华 菡萏
+    ink(d, [(376, 148), (356, 118), (376, 92), (396, 118), (376, 148)], w=1.6)
+    txt(d, 300, 112, '菡萏', 13, INK, True)
+    # 实 莲
+    d.ellipse([432 * SS, 116 * SS, 484 * SS, 140 * SS], outline=INK, width=int(1.4 * SS))
+    txt(d, 458, 108, '蓮', 13, INK, True)
+    # 的 / 薏
+    dot(d, 458, 128, 2.2, INK)
+    txt(d, 500, 132, '的・中薏', 11, FADE, anchor='lm')
+    ink(d, [(484, 128), (496, 128)], w=0.9, col=FADE)
+    txt(d, 500, 96, '荷　芙蕖', 15, INK, True, anchor='lm')
+    caption(d, 690, 96, '釋草第十三　一身九名', size=16)
+    seal(d, 690, 290)
+
+def sc_mu(d):
+    """014 释木：枞桧相错，三死态。"""
+    # 枞：松叶柏身（针簇）
+    ink(d, [(110, 288), (110, 150)], w=2.2)
+    for i in range(9):
+        y = 150 + i * 14
+        ink(d, [(110, y), (78 + (i % 2) * 6, y - 16)], w=1.1, col=FADE)
+        ink(d, [(110, y), (142 - (i % 2) * 6, y - 16)], w=1.1, col=FADE)
+    txt(d, 110, 308, '樅　松葉柏身', 12, FADE)
+    # 桧：柏叶松身（层片）
+    ink(d, [(272, 288), (272, 168)], w=2.0)
+    for y in (150, 176, 202):
+        ink(d, [(230, y), (248, y + 8), (272, y + 12), (296, y + 8), (314, y)], w=1.2, col=FADE)
+    txt(d, 272, 308, '檜　柏葉松身', 12, FADE)
+    txt(d, 194, 210, '相錯而生名', 11, FADE)
+    # 三死态
+    ink(d, [(400, 288), (400, 226)], w=1.5)
+    ink(d, [(400, 226), (388, 210), (412, 210)], w=1.0, col=FADE)
+    txt(d, 400, 308, '椔　立死', 11, FADE)
+    ink(d, [(452, 288), (492, 288), (516, 264)], w=1.5)
+    txt(d, 470, 308, '柛　自斃', 11, FADE)
+    ink(d, [(540, 288), (540, 236)], w=1.2, col=FADE)
+    ink(d, [(566, 288), (566, 214)], w=1.8)
+    txt(d, 546, 308, '翳　蔽者', 11, FADE)
+    caption(d, 690, 96, '釋木第十四　葉身相錯', size=15)
+    seal(d, 690, 290)
+
+def sc_chong(d):
+    """015 释虫：一叶四据，虫豸分界。"""
+    # 叶
+    ink(d, [(120, 250), (300, 196), (480, 250), (300, 306), (120, 250)], w=1.8)
+    ink(d, [(300, 196), (300, 306)], w=1.0, col=FADE)
+    ink(d, [(120, 250), (480, 250)], w=0.9, col=FADE)
+    txt(d, 300, 176, '螟　食葉', 13, INK, True)
+    txt(d, 300, 326, '蟊　食根', 13, INK, True)
+    txt(d, 148, 244, '賊', 15, INK, True)
+    txt(d, 452, 244, '蟓', 15, INK, True)
+    dot(d, 300, 210, 2.6)
+    txt(d, 88, 244, '食節', 10, FADE)
+    txt(d, 500, 244, '食心', 10, FADE)
+    # 虫 / 豸
+    d.ellipse([108 * SS, 344 * SS, 142 * SS, 356 * SS], outline=INK, width=int(1.4 * SS))
+    for k in range(4):
+        ink(d, [(112 + k * 9, 352), (108 + k * 9, 366)], w=1.0, col=FADE)
+    txt(d, 96, 392, '有足謂之蟲', 10, FADE, anchor='lm')
+    ink(d, [(300, 360), (350, 360)], w=1.4, col=FADE)
+    txt(d, 300, 392, '無足謂之豸', 10, FADE, anchor='lm')
+    caption(d, 690, 96, '釋蟲第十五　據處立名', size=15)
+    seal(d, 690, 290)
+
+def sc_yu(d):
+    """016 释鱼：一尾鱼，枕丁尾丙；四名递转。"""
+    # 鱼身
+    ink(d, [(120, 150), (200, 116), (300, 116), (380, 150), (420, 176)], w=0.001, col=PAPER)
+    d.ellipse([120 * SS, 116 * SS, 400 * SS, 186 * SS], outline=INK, width=int(1.8 * SS))
+    ink(d, [(400, 138), (452, 116), (452, 186), (400, 166)], w=1.8)
+    dot(d, 162, 142, 3.2, INK)
+    txt(d, 156, 108, '丁　枕', 13, FADE)
+    ink(d, [(456, 150), (472, 150)], w=0.9, col=FADE)
+    txt(d, 478, 154, '丙　尾', 13, FADE, anchor='lm')
+    # 四名链
+    chain = [('蠑螈', 96), ('蜥蜴', 226), ('蝘蜓', 356), ('守宮', 486)]
+    for (nm, x) in chain:
+        box(d, x, 268, x + 104, 312, w=1.3, col=FADE)
+        txt(d, x + 52, 291, nm, 15, INK, True)
+    for x in (200, 330, 460):
+        ink(d, [(x, 290), (x + 26, 290)], w=1.0, col=FADE)
+    txt(d, 96, 340, '四名一鏈　節節相轉　尾落守宮', 11, FADE)
+    caption(d, 690, 96, '釋魚第十六　身有位', size=16)
+    seal(d, 690, 290)
+
+def sc_niao(d):
+    """017 释鸟：二足而羽/四足而毛，一道界。"""
+    # 禽（左）
+    d.ellipse([110 * SS, 132 * SS, 250 * SS, 208 * SS], outline=INK, width=int(1.8 * SS))
+    ink(d, [(110, 170), (66, 190), (60, 214), (104, 196)], w=1.6)
+    d.ellipse([238 * SS, 126 * SS, 274 * SS, 156 * SS], outline=INK, width=int(1.5 * SS))
+    dot(d, 258, 140, 2.4, INK)
+    ink(d, [(196, 206), (196, 248), (180, 262)], w=1.4)
+    ink(d, [(210, 206), (214, 248), (232, 262)], w=1.4)
+    txt(d, 176, 100, '二足而羽', 14, INK, True, anchor='mm')
+    # 界
+    ink(d, [(370, 84), (370, 300)], w=1.6, col=ZHE)
+    txt(d, 370, 72, '界', 16, ZHE, True)
+    # 兽（右）
+    ink(d, [(414, 196), (446, 168), (500, 158), (556, 166), (596, 188), (602, 214)], w=1.8)
+    ink(d, [(414, 196), (404, 174), (418, 164)], w=1.5)
+    ink(d, [(602, 214), (566, 202), (500, 196), (446, 196), (414, 196)], w=1.3, col=FADE)
+    for x in (448, 502, 556, 594):
+        ink(d, [(x, 199), (x + 3, 258)], w=1.4)
+    txt(d, 528, 100, '四足而毛', 14, INK, True, anchor='mm')
+    txt(d, 64, 300, '右掩左為雄　左掩右為雌', 11, FADE)
+    txt(d, 440, 300, '足有蹼者水禽　掌能縮者林禽', 11, FADE)
+    caption(d, 690, 96, '釋鳥第十七　禽獸之界', size=15)
+    seal(d, 690, 290)
+
+def sc_shou(d):
+    """018 释兽：一狼四名。"""
+    ink(d, [(124, 184), (140, 156), (158, 142), (196, 150), (250, 144), (318, 162), (344, 148), (360, 130)], w=2.0)
+    ink(d, [(124, 184), (136, 194), (168, 192), (250, 192), (318, 186), (344, 176)], w=1.2, col=FADE)
+    for x in (168, 200, 292, 320):
+        ink(d, [(x, 190), (x + 1, 256)], w=1.5)
+    dot(d, 146, 162, 2.4, INK)
+    box(d, 118, 96, 236, 126, w=1.2, col=FADE)
+    txt(d, 176, 113, '牡　貛', 12, INK, True, anchor='mm')
+    box(d, 372, 100, 492, 130, w=1.2, col=FADE)
+    txt(d, 432, 117, '牝　狼', 12, INK, True, anchor='mm')
+    box(d, 160, 282, 282, 312, w=1.2, col=FADE)
+    txt(d, 220, 299, '子　獥', 12, INK, True, anchor='mm')
+    box(d, 380, 232, 502, 262, w=1.2, col=FADE)
+    txt(d, 440, 249, '有力　迅', 12, INK, True, anchor='mm')
+    txt(d, 96, 356, '一獸四名　各據一端：性・齡・力', 11, FADE)
+    caption(d, 690, 96, '釋獸第十八　一獸四名', size=15)
+    seal(d, 690, 290)
+
+def sc_chu(d):
+    """019 释畜：生数为名，角有俯仰。"""
+    groups = [('豵', 3, 110, '生三'), ('師', 2, 240, '生二'), ('特', 1, 370, '生一')]
+    for (nm, k, x, note) in groups:
+        for i in range(k):
+            dot(d, x + i * 22, 200, 7, INK)
+            ink(d, [(x + i * 22 - 8, 200), (x + i * 22 - 9, 222)], w=1.0, col=FADE)
+            ink(d, [(x + i * 22 + 8, 200), (x + i * 22 + 9, 222)], w=1.0, col=FADE)
+        txt(d, x + (k - 1) * 11, 176, nm, 16, INK, True, anchor='mm')
+        txt(d, x + (k - 1) * 11, 244, note, 11, FADE, anchor='mm')
+    # 牛角一俯一仰
+    ink(d, [(520, 260), (556, 226), (596, 232)], w=1.6)
+    ink(d, [(520, 260), (556, 244), (596, 276)], w=1.6)
+    txt(d, 558, 296, '觭　角一俯一仰', 11, FADE, anchor='mm')
+    txt(d, 96, 300, '黑唇曰犉　黑喙曰驪', 11, FADE)
+    caption(d, 690, 96, '釋畜第十九　以數以角', size=15)
+    seal(d, 690, 290)
+
+SCENES = {1: sc_gui, 2: sc_yan, 3: sc_xun, 4: sc_qin, 5: sc_gong,
+          6: sc_qi, 7: sc_yue, 8: sc_tian, 9: sc_di, 10: sc_qiu,
+          11: sc_shan, 12: sc_shui, 13: sc_cao, 14: sc_mu, 15: sc_chong,
+          16: sc_yu, 17: sc_niao, 18: sc_shou, 19: sc_chu}
+
+def build(n):
+    out = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'assets', 'fig1')
+    os.makedirs(out, exist_ok=True)
+    img, d = canvas()
+    SCENES[n](d)
+    img = img.resize((1328, 699), Image.LANCZOS)
+    p = os.path.join(out, '%03da-tu1.jpg' % n)
+    img.save(p, quality=92)
+    print('fig1', n, '->', p)
+
+if __name__ == '__main__':
+    ns = [int(a) for a in sys.argv[1:]] or list(SCENES)
+    for n in ns:
+        if n in SCENES:
+            build(n)
