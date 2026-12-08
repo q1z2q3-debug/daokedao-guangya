@@ -285,7 +285,7 @@ def f18():
     return s
 
 def f19():
-    s, _ = title_block('釋嘼第十九　畜與役')
+    s, _ = title_block('釋畜第十九　畜與役')
     for k, w in enumerate(['馬', '牛', '羊', '豕', '犬', '鷄']):
         s += [T(96, 96 + k * 26, w + '屬', 11, FADE)]
     s += [R(300, 74, 160, 48, 1.2, FADE), T(380, 96, '獸', 18, FADE, 'middle', True), T(380, 114, '一嵗豵　二嵗豝', 8, FADE, 'middle')]
