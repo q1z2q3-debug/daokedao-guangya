@@ -525,23 +525,44 @@ def sc_niao(d):
     seal(d, 676, 96)
 
 def sc_shou(d):
-    """018 释兽：一狼四名。"""
-    ink(d, [(124, 184), (140, 156), (158, 142), (196, 150), (250, 144), (318, 162), (344, 148), (360, 130)], w=2.0)
-    ink(d, [(124, 184), (136, 194), (168, 192), (250, 192), (318, 186), (344, 176)], w=1.2, col=FADE)
-    for x in (168, 200, 292, 320):
-        ink(d, [(x, 190), (x + 1, 256)], w=1.5)
-    dot(d, 146, 162, 2.4, INK)
-    box(d, 118, 96, 236, 126, w=1.2, col=FADE)
-    txt(d, 176, 113, '牡　貛', 12, INK, True, anchor='mm')
-    box(d, 372, 100, 492, 130, w=1.2, col=FADE)
-    txt(d, 432, 117, '牝　狼', 12, INK, True, anchor='mm')
-    box(d, 160, 282, 282, 312, w=1.2, col=FADE)
-    txt(d, 220, 299, '子　獥', 12, INK, True, anchor='mm')
-    box(d, 380, 232, 502, 262, w=1.2, col=FADE)
-    txt(d, 440, 249, '有力　迅', 12, INK, True, anchor='mm')
-    txt(d, 96, 356, '一獸四名　各據一端：性・齡・力', 11, FADE)
-    caption(d, 690, 96, '釋獸第十八　一獸四名', size=15)
-    seal(d, 690, 290)
+    """018 释兽：麒麟之性——一角而十二不。"""
+    txt(d, 380, 34, '釋獸第十八　麒麟之性', 14, FADE)
+    # 身
+    d.ellipse([(330 - 78) * SS, (200 - 40) * SS, (330 + 78) * SS, (200 + 40) * SS], outline=INK, width=int(1.7 * SS))
+    # 四腿
+    for x0 in (276, 306, 356, 384):
+        ink(d, [(x0, 236), (x0 - 3, 262), (x0 - 1, 286)], w=2.2, col=INK)
+        ink(d, [(x0 - 7, 286), (x0 + 5, 286)], w=1.4, col=INK)
+    # 颈与头
+    ink(d, [(392, 176), (424, 148), (452, 130)], w=3.0, col=INK)
+    d.ellipse([(452 - 20) * SS, (122 - 14) * SS, (452 + 20) * SS, (122 + 14) * SS], outline=INK, width=int(1.4 * SS))
+    ink(d, [(470, 116), (484, 108), (472, 104)], w=1.3, col=INK)
+    dot(d, 458, 116, 1.8, INK)
+    # 肉角
+    ink(d, [(456, 108), (460, 84)], w=2.0, col=ZHE)
+    dot(d, 460, 82, 2.4, ZHE)
+    # 尾（弯）
+    tp = []
+    for i in range(13):
+        t = i / 12.0
+        tp.append((254 - 46 * t, 186 + 46 * math.sin(math.pi * t * 0.9)))
+    ink(d, tp, w=2.0, col=INK)
+    # 毛纹
+    for i in range(14):
+        t = i / 14.0
+        a = math.pi * 2 * t
+        px = 330 + 66 * math.cos(a)
+        py = 200 + 32 * math.sin(a)
+        ink(d, [(px, py), (px + 3.4 * math.cos(a), py + 3.4 * math.sin(a))], w=0.9, col=FADE)
+    # 六行性
+    for k, line in enumerate(['含仁懷義', '音中鐘呂', '步中規　折中榘', '不履生蟲　不折生草',
+                              '不羣居　不旅行', '不入穽陷　不羅罘']):
+        txt(d, 556, 96 + k * 24, line, 10, INK if k < 2 else FADE)
+
+    txt(d, 380, 316, '狼題肉角　一角而戴肉', 12, FADE)
+    txt(d, 380, 340, '於□李耳，虎也　貔貍，貓也　猱狙，獼猴也', 11, FADE)
+    txt(d, 380, 362, '豨豠豭彘，豕也　䮪犗羯豶，去勢也', 11, FADE)
+    seal(d, 676, 262)
 
 def sc_chu(d):
     """019 释畜：生数为名，角有俯仰。"""
