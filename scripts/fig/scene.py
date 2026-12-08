@@ -564,23 +564,113 @@ def sc_shou(d):
     txt(d, 380, 362, '豨豠豭彘，豕也　䮪犗羯豶，去勢也', 11, FADE)
     seal(d, 676, 262)
 
+def _body(d, cx, cy, rx, ry):
+    d.ellipse([(cx - rx) * SS, (cy - ry) * SS, (cx + rx) * SS, (cy + ry) * SS], outline=INK, width=int(1.5 * SS))
+
+
+def _legs(d, cx, cy, ry, rx):
+    for x0 in (cx - rx * 0.62, cx - rx * 0.18, cx + rx * 0.2, cx + rx * 0.62):
+        ink(d, [(x0, cy + ry - 2), (x0, cy + ry + 22)], w=1.5, col=INK)
+
+
+def _head(d, cx, cy, rx, ry, w=20, h=16):
+    hx, hy = cx - rx - 4, cy - ry + 4
+    ink(d, [(cx - rx + 4, cy - ry + 8), (hx - 2, hy + 2)], w=1.8, col=INK)
+    d.ellipse([(hx - w) * SS, (hy - h) * SS, (hx + 4) * SS, (hy + h) * SS], outline=INK, width=int(1.1 * SS))
+    dot(d, hx - 3, hy - 3, 1.4, INK)
+    return hx, hy
+
+
+def _horse(d, cx, cy):
+    _body(d, cx, cy, 46, 15)
+    hx, hy = _head(d, cx, cy, 46, 15, 22, 10)
+    for k in range(4):
+        t = 0.15 + k * 0.22
+        px = (hx + 6) + (cx - 42 - hx - 6) * t
+        py = (hy + 8) + (cy - 8 - hy - 8) * t
+        ink(d, [(px, py), (px - 4, py - 7)], w=0.9, col=FADE)
+    tp = []
+    for i in range(7):
+        t = i / 6.0
+        tp.append((cx + 44 + 16 * t, cy - 8 + 22 * t * t))
+    ink(d, tp, w=1.5, col=INK)
+    _legs(d, cx, cy, 15, 46)
+
+
+def _ox(d, cx, cy):
+    _body(d, cx, cy, 46, 17)
+    hx, hy = _head(d, cx, cy, 46, 17, 19, 15)
+    ink(d, [(hx - 12, hy - 10), (hx - 20, hy - 22), (hx - 10, hy - 18)], w=1.4, col=INK)
+    ink(d, [(hx - 4, hy - 16), (hx - 4, hy - 26), (hx + 6, hy - 18)], w=1.4, col=INK)
+    ink(d, [(cx + 44, cy - 4), (cx + 56, cy + 10)], w=1.2, col=FADE)
+    _legs(d, cx, cy, 17, 46)
+
+
+def _sheep(d, cx, cy):
+    d.ellipse([(cx - 30) * SS, (cy - 20) * SS, (cx + 30) * SS, (cy + 18) * SS], outline=INK, width=int(1.5 * SS))
+    for k in range(6):
+        ink(d, [(cx - 22 + k * 9, cy - 18), (cx - 17 + k * 9, cy - 26), (cx - 11 + k * 9, cy - 18)], w=0.9, col=FADE)
+    hx, hy = _head(d, cx, cy, 30, 18, 14, 12)
+    pts = []
+    for n in range(13):
+        a = n / 12.0 * 2.4 * math.pi
+        r = 9 * (1 - n / 18.0)
+        pts.append((hx - 6 + r * math.cos(a), hy - 12 + r * math.sin(a) * 0.8))
+    ink(d, pts, w=1.2, col=ZHE)
+    for x0 in (cx - 22, cx - 6, cx + 8, cx + 22):
+        ink(d, [(x0, cy + 16), (x0, cy + 38)], w=1.5, col=INK)
+
+
+def _pig(d, cx, cy):
+    _body(d, cx, cy, 42, 21)
+    hx, hy = _head(d, cx, cy, 42, 21, 15, 14)
+    dot(d, hx - 10, hy - 3, 1.3, INK)
+    dot(d, hx - 10, hy + 4, 1.3, INK)
+    ink(d, [(cx + 40, cy - 10), (cx + 52, cy - 16), (cx + 50, cy - 4)], w=1.2, col=FADE)
+    for x0 in (cx - 30, cx - 10, cx + 10, cx + 26):
+        ink(d, [(x0, cy + 18), (x0, cy + 34)], w=1.6, col=INK)
+
+
+def _dog(d, cx, cy):
+    _body(d, cx, cy, 38, 15)
+    hx, hy = _head(d, cx, cy, 38, 15, 15, 13)
+    ink(d, [(hx - 8, hy - 12), (hx - 14, hy - 24), (hx - 2, hy - 14)], w=1.3, col=INK)
+    ink(d, [(cx + 36, cy - 8), (cx + 50, cy - 22), (cx + 44, cy - 30)], w=1.5, col=ZHE)
+    _legs(d, cx, cy, 15, 38)
+
+
+def _cock(d, cx, cy):
+    d.ellipse([(cx - 24) * SS, (cy - 14) * SS, (cx + 20) * SS, (cy + 20) * SS], outline=INK, width=int(1.5 * SS))
+    hx, hy = cx - 34, cy - 18
+    ink(d, [(cx - 16, cy - 12), (hx + 8, hy + 6)], w=1.8, col=INK)
+    d.ellipse([(hx - 9) * SS, (hy - 8) * SS, (hx + 9) * SS, (hy + 8) * SS], outline=INK, width=int(1.1 * SS))
+    dot(d, hx - 3, hy - 2, 1.3, INK)
+    for k in range(3):
+        ink(d, [(hx - 7 + k * 5, hy - 8), (hx - 5 + k * 5, hy - 18), (hx - 1 + k * 5, hy - 8)], w=1.2, col=ZHE)
+    ink(d, [(hx - 8, hy + 2), (hx - 15, hy + 4)], w=1.0, col=INK)
+    for k in range(3):
+        pts = []
+        for i in range(7):
+            t = i / 6.0
+            pts.append((cx + 16 + 26 * t, cy - 4 - k * 6 - 16 * t * t))
+        ink(d, pts, w=1.3, col=INK)
+    for x0 in (cx - 6, cx + 10):
+        ink(d, [(x0, cy + 18), (x0, cy + 38)], w=1.4, col=INK)
+
+
 def sc_chu(d):
-    """019 释畜：生数为名，角有俯仰。"""
-    groups = [('豵', 3, 110, '生三'), ('師', 2, 240, '生二'), ('特', 1, 370, '生一')]
-    for (nm, k, x, note) in groups:
-        for i in range(k):
-            dot(d, x + i * 22, 200, 7, INK)
-            ink(d, [(x + i * 22 - 8, 200), (x + i * 22 - 9, 222)], w=1.0, col=FADE)
-            ink(d, [(x + i * 22 + 8, 200), (x + i * 22 + 9, 222)], w=1.0, col=FADE)
-        txt(d, x + (k - 1) * 11, 176, nm, 16, INK, True, anchor='mm')
-        txt(d, x + (k - 1) * 11, 244, note, 11, FADE, anchor='mm')
-    # 牛角一俯一仰
-    ink(d, [(520, 260), (556, 226), (596, 232)], w=1.6)
-    ink(d, [(520, 260), (556, 244), (596, 276)], w=1.6)
-    txt(d, 558, 296, '觭　角一俯一仰', 11, FADE, anchor='mm')
-    txt(d, 96, 300, '黑唇曰犉　黑喙曰驪', 11, FADE)
-    caption(d, 690, 96, '釋畜第十九　以數以角', size=15)
-    seal(d, 690, 290)
+    """019 释畜：六畜之役。"""
+    txt(d, 380, 34, '釋嘼第十九　六畜之役', 14, FADE)
+    txt(d, 380, 60, '獸一嵗為豵　二嵗為豝　三嵗為肩　四嵗為特', 11, FADE)
+    grid = [(60, 86, _horse, '馬屬', '飛黄·騕䮍·汗血'), (300, 86, _ox, '牛屬', '㸯·犖'),
+            (540, 86, _sheep, '羊屬', '牡翔·牂·羖'), (60, 216, _pig, '豕屬', '豲·重顱'),
+            (300, 216, _dog, '犬屬', '晉獒·楚黄·宋㱱'), (540, 216, _cock, '鷄屬', '杜艾·季蜀')]
+    for (gx, gy, fn, name, note) in grid:
+        ink(d, [(gx, gy), (gx + 190, gy), (gx + 190, gy + 118), (gx, gy + 118), (gx, gy)], w=0.9, col=(206, 194, 178))
+        fn(d, gx + 86, gy + 50)
+        txt(d, gx + 95, gy + 92, name, 11, INK)
+        txt(d, gx + 95, gy + 108, note, 9, FADE)
+    seal(d, 660, 352)
 
 SCENES = {1: sc_gui, 2: sc_yan, 3: sc_xun, 4: sc_qin, 5: sc_gong,
           6: sc_qi, 7: sc_yue, 8: sc_tian, 9: sc_di, 10: sc_qiu,
