@@ -4,7 +4,8 @@
 
 - 十九篇导读全备，正式定版；出首版 APK（`daokedao-guangya-v1.0.0.apk`，离线可读、零权限），首页开下载块。
 - 体例、叙、十九课页、图一（纸）十九帧、图二（义理 SVG）十九帧、田字格十九格、内嵌宋体子集（2404 字／缺字 0）。
-- APK：包名 com.runze.daokedaoguangya，minSdk 21 / targetSdk 35，runze-release 签名。
+- 底本缺字（四库本空围）114 处统一标「〔缺〕」，不臆补，另立体例一条；字体子集改按「站点 HTML＋SVG 全量」建（`scripts/mkfont.py`），字集 2536 字、缺字 0。
+- APK：包名 com.runze.daokedaoguangya，minSdk 21 / targetSdk 35，runze-release 签名，4,172,856 B。
 
 ## v0.1.20 — 2026-12-08
 
