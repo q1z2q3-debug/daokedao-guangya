@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""生尔雅 APK 图标：纸底 + 朱双圈 + 墨「雅」 + 朱印「潤澤」。
-与说文图标同构（同色值、同比例），字换作「雅」。
+"""生广雅 APK 图标：纸底 + 朱双圈 + 墨「廣」 + 朱印「潤澤」。
+与说文、尔雅图标同构（同色值、同比例），字换作「廣」。
 输出 dist/apk-erya/app/src/main/res/mipmap-{mdpi..xxxhdpi}/ic_launcher[_foreground].png
 """
 import os
@@ -15,7 +15,7 @@ SEAL = (161, 72, 54)
 
 DENS = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
 DENS_L = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
-OUT = "dist/apk-erya/app/src/main/res"
+OUT = "dist/apk-guangya/app/src/main/res"
 
 
 def draw(size, bg=None):
@@ -34,11 +34,11 @@ def draw(size, bg=None):
     circle(142.0 * k, 2.4 * k)
 
     # 「雅」
-    fs = int(128 * k)
+    fs = int(116 * k)
     f = ImageFont.truetype(FONT, fs, index=0)
-    bbox = d.textbbox((0, 0), "雅", font=f)
+    bbox = d.textbbox((0, 0), "廣", font=f)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    d.text((cx - tw / 2 - bbox[0], cy - th / 2 - bbox[1] + 2 * k), "雅", font=f, fill=INK + (255,))
+    d.text((cx - tw / 2 - bbox[0], cy - th / 2 - bbox[1] + 2 * k), "廣", font=f, fill=INK + (255,))
 
     # 右下朱印「潤澤」
     s0 = 55 * k
