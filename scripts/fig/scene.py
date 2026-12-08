@@ -4,7 +4,7 @@
 五色：纸(245,238,222) 墨(52,48,44) 淡(118,112,102) 赭(164,92,48) 白(250,247,240)
 用法：python3 scripts/fig/scene.py [n...]
 """
-import os, sys, random
+import os, sys, random, math
 from PIL import Image, ImageDraw, ImageFont
 
 SERIF = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc'
@@ -339,35 +339,45 @@ def sc_shui(d):
     txt(d, 380, 332, '自渭出為澩　自汾出為派', 11, FADE)
     seal(d, 676, 300)
 
+def leaf(d, x, y, ang, L, W=4.5, col=INK, w=1.2):
+    dx, dy = math.cos(ang), math.sin(ang)
+    nx, ny = -dy, dx
+    for sgn in (1, -1):
+        pts = []
+        for i in range(11):
+            t = i / 10.0
+            pts.append((x + dx * L * t + nx * W * math.sin(math.pi * t) ** 0.7 * sgn,
+                        y + dy * L * t + ny * W * math.sin(math.pi * t) ** 0.7 * sgn))
+        ink(d, pts, w=w, col=col)
+
+
+def herb(d, x, by, h, angs, flower=False):
+    ink(d, [(x, by), (x, by - h)], w=1.5, col=INK)
+    for i, (ang, L, W) in enumerate(angs):
+        leaf(d, x, by - h * (0.44 + i * 0.15), ang, L, W)
+    if flower:
+        for k in range(5):
+            a = -math.pi / 2 + (k - 2) * 0.30
+            dot(d, x + math.cos(a) * 9, by - h + math.sin(a) * 9, 2.2, ZHE)
+        ink(d, [(x, by - h), (x, by - h - 6)], w=1.0, col=ZHE)
+
+
 def sc_cao(d):
-    """013 释草：一荷九名。"""
-    ink(d, [(60, 316), (560, 316)], w=1.2, col=FADE)
-    # 藕
-    d.ellipse([300 * SS, 322 * SS, 452 * SS, 366 * SS], outline=INK, width=int(1.8 * SS))
-    txt(d, 376, 346, '藕', 18, INK, True)
-    # 本 蔤（根茎上接）
-    ink(d, [(376, 322), (376, 300)], w=1.8)
-    txt(d, 400, 306, '蔤', 14, FADE)
-    # 茎 茄
-    ink(d, [(376, 300), (376, 148)], w=2.6)
-    txt(d, 394, 210, '茄', 16, FADE)
-    # 叶 蕸
-    d.ellipse([236 * SS, 176 * SS, 356 * SS, 214 * SS], outline=INK, width=int(1.6 * SS))
-    ink(d, [(376, 216), (350, 200)], w=1.2, col=FADE)
-    txt(d, 296, 168, '蕸', 16, INK, True)
-    # 华 菡萏
-    ink(d, [(376, 148), (356, 118), (376, 92), (396, 118), (376, 148)], w=1.6)
-    txt(d, 300, 112, '菡萏', 13, INK, True)
-    # 实 莲
-    d.ellipse([432 * SS, 116 * SS, 484 * SS, 140 * SS], outline=INK, width=int(1.4 * SS))
-    txt(d, 458, 108, '蓮', 13, INK, True)
-    # 的 / 薏
-    dot(d, 458, 128, 2.2, INK)
-    txt(d, 500, 132, '的・中薏', 11, FADE, anchor='lm')
-    ink(d, [(484, 128), (496, 128)], w=0.9, col=FADE)
-    txt(d, 500, 96, '荷　芙蕖', 15, INK, True, anchor='lm')
-    caption(d, 690, 96, '釋草第十三　一身九名', size=16)
-    seal(d, 690, 290)
+    """013 释草：一草数名——三株并立。"""
+    txt(d, 380, 34, '釋草第十三　一草數名', 14, FADE)
+    herbs = [(200, [(-0.42, 30, 5.2), (math.pi + 0.42, 28, 5.0), (-0.62, 24, 4.4), (math.pi + 0.62, 24, 4.2)], True),
+             (380, [(-0.50, 34, 5.6), (math.pi + 0.50, 30, 5.2), (-0.70, 26, 4.6)], True),
+             (560, [(-0.40, 28, 4.8), (math.pi + 0.40, 26, 4.6), (-0.58, 22, 4.2), (math.pi + 0.58, 22, 4.0)], False)]
+    names = [(200, '女蘿', '松蘿'), (380, '地髓', '地黃'), (560, '美丹', '甘草')]
+    for (x, angs, fl) in herbs:
+        herb(d, x, 240, 108, angs, flower=fl)
+    for (x, old, now) in names:
+        txt(d, x, 262, old, 15, INK)
+        txt(d, x, 286, now, 12, FADE)
+    ink(d, [(56, 308), (704, 308)], w=1.0, col=(200, 188, 172))
+    txt(d, 380, 330, '虎蘭澤蘭也　薰草蕙草也　山蘄當歸也', 12, FADE)
+    txt(d, 380, 352, '笁竹也，其表曰笢，其里曰本', 11, FADE)
+    seal(d, 676, 116)
 
 def sc_mu(d):
     """014 释木：枞桧相错，三死态。"""
