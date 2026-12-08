@@ -252,26 +252,28 @@ def sc_tian(d):
     seal(d, 676, 288)
 
 def sc_di(d):
-    """009 释地：四水横界，州名散置。"""
-    import math
-    for y, nm in ((126, '河'), (188, '濟'), (250, '漢'), (312, '江')):
-        pts = []
-        for k in range(0, 141):
-            x = 64 + k * 4
-            pts.append((x, y + 3.2 * math.sin(k / 11.0)))
-        ink(d, pts, w=1.5, col=FADE)
-        txt(d, 640, y, nm, 13, FADE)
-    txt(d, 300, 108, '冀', 20, INK, True)
-    txt(d, 140, 108, '雝', 18, INK)
-    txt(d, 470, 108, '幽', 16, INK)
-    txt(d, 200, 170, '豫', 16, INK)
-    txt(d, 400, 170, '兗', 16, INK)
-    txt(d, 540, 170, '徐', 15, FADE)
-    txt(d, 180, 232, '荊', 15, INK)
-    txt(d, 360, 336, '楊', 15, INK)
-    txt(d, 140, 356, '九名之中八以水界　燕齊以國為界　是變例', 11, FADE, anchor='lm')
-    caption(d, 690, 96, '釋地第九　以水為界', size=16)
-    seal(d, 690, 290)
+    """009 释地：地之三层——田土在上，石次之，玉珠在下。"""
+    txt(d, 380, 34, '釋地第九　地之所產　層各有別', 14, FADE)
+    txt(d, 380, 118, '澤藪·陂塘·池也', 12, FADE)
+    ink(d, [(84, 140), (676, 140)], w=2.0, col=INK)
+    ink(d, [(84, 140), (84, 300)], w=1.2, col=FADE)
+    for y in (190, 240, 300):
+        ink(d, [(84, y), (676, y)], w=1.2, col=FADE)
+    for y in (156, 172):
+        ink(d, [(90, y), (670, y)], w=0.6, col=(206, 194, 178))
+    import random
+    random.seed(9)
+    for k in range(30):
+        x = 100 + k * 19
+        ink(d, [(x, 232), (x + 10, 200)], w=0.8, col=(198, 186, 170))
+    for xx in range(110, 660, 24):
+        for yy in range(254, 296, 16):
+            dot(d, xx + (8 if (yy // 16) % 2 else 0), yy, 2.0, (190, 168, 140))
+    txt(d, 662, 166, '田土·耕墾', 12, INK, False, 'rm')
+    txt(d, 662, 218, '石之次玉', 12, INK, False, 'rm')
+    txt(d, 662, 272, '玉·珠', 12, INK, False, 'rm')
+    txt(d, 380, 336, '地之所產　層各有別', 13, FADE)
+    seal(d, 678, 316)
 
 def sc_qiu(d):
     """010 释丘：一成、再成、三成，绝高为京。"""
