@@ -10,8 +10,9 @@ SITE = 'https://q1z2q3-debug.github.io/daokedao-guangya'
 VER = open(os.path.join(ROOT, '..', 'VERSION'), encoding='utf-8').read().strip()
 
 CSS = '''
+@font-face{font-family:"RunzeSerif";src:url("assets/font/runze-serif.woff2") format("woff2");font-display:swap}
 :root{--paper:#F7F4EE;--ink:#25211D;--zhe:#994433;--fade:#7C6D5C;--line:#D9CFBF}
-body{background:var(--paper);color:var(--ink);font-family:"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+body{background:var(--paper);color:var(--ink);font-family:"RunzeSerif","Noto Serif SC","Songti SC","Source Han Serif SC",serif;
 margin:0;padding:0;line-height:1.95;font-size:17px}
 .page{max-width:780px;margin:0 auto;padding:44px 26px 96px}
 h1{font-size:26px;font-weight:700;letter-spacing:2px;line-height:1.6;margin:0 0 6px}
@@ -32,6 +33,8 @@ ul{margin:0 0 1.05em;padding-left:1.6em}
 ul li{margin:0 0 .4em}
 hr{border:0;border-top:1px solid var(--line);margin:30px 0}
 '''
+
+CSS_K = CSS.replace('url("assets/font', 'url("../assets/font')
 
 SHELL = '''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -107,7 +110,7 @@ def build_ke():
         open(os.path.join(K, '%03d.html' % n), 'w', encoding='utf-8').write(
             SHELL.format(title='第%s　%s ｜ 润泽说 道可道之广雅' % (c['file'][:3], c['title']),
                          desc='润泽说 道可道之广雅 · 十九篇逐篇读',
-                         canonical=SITE + '/k/%03d.html' % n, css=CSS, body=body, foot=foot))
+                         canonical=SITE + '/k/%03d.html' % n, css=CSS_K, body=body, foot=foot))
         cnt += 1
     return cnt, chs
 
