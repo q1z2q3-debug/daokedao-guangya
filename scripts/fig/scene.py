@@ -450,26 +450,48 @@ def sc_chong(d):
     txt(d, 380, 362, '螽蝗蚯蚓，蜿蟺引无也', 11, FADE)
     seal(d, 676, 116)
 
+def dragon(d, x, y, w, h, kind=''):
+    body = []
+    for i in range(25):
+        t = i / 24.0
+        body.append((x + w * t, y - h * math.sin(math.pi * 2 * t)))
+    ink(d, body, w=2.4, col=INK)
+    if kind == 'lin':
+        for i in range(1, 24):
+            t = i / 24.0
+            px = x + w * t
+            py = y - h * math.sin(math.pi * 2 * t)
+            ink(d, [(px - 3.4, py - 2.6), (px, py - 5.0), (px + 3.4, py - 2.6)], w=0.7, col=FADE)
+            ink(d, [(px - 3.4, py + 2.6), (px, py + 5.0), (px + 3.4, py + 2.6)], w=0.7, col=FADE)
+    if kind == 'yi':
+        px = x + w * 0.45
+        py = y - h * math.sin(math.pi * 2 * 0.45)
+        ink(d, [(px - 14, py - 2), (px + 2, py - 22), (px + 16, py - 2)], w=1.4, col=ZHE)
+    if kind == 'jiao':
+        px = x + w * 0.02
+        py = y
+        ink(d, [(px, py), (px - 6, py - 13)], w=1.4, col=INK)
+        ink(d, [(px + 4, py - 2), (px + 1, py - 16)], w=1.4, col=INK)
+    hx, hy = x + w, y
+    ink(d, [(hx - 9, hy - 6), (hx + 9, hy), (hx - 9, hy + 6)], w=1.6, col=INK)
+    dot(d, hx - 3, hy - 2, 1.5, INK)
+
+
 def sc_yu(d):
-    """016 释鱼：一尾鱼，枕丁尾丙；四名递转。"""
-    # 鱼身
-    ink(d, [(120, 150), (200, 116), (300, 116), (380, 150), (420, 176)], w=0.001, col=PAPER)
-    d.ellipse([120 * SS, 116 * SS, 400 * SS, 186 * SS], outline=INK, width=int(1.8 * SS))
-    ink(d, [(400, 138), (452, 116), (452, 186), (400, 166)], w=1.8)
-    dot(d, 162, 142, 3.2, INK)
-    txt(d, 156, 108, '丁　枕', 13, FADE)
-    ink(d, [(456, 150), (472, 150)], w=0.9, col=FADE)
-    txt(d, 478, 154, '丙　尾', 13, FADE, anchor='lm')
-    # 四名链
-    chain = [('蠑螈', 96), ('蜥蜴', 226), ('蝘蜓', 356), ('守宮', 486)]
-    for (nm, x) in chain:
-        box(d, x, 268, x + 104, 312, w=1.3, col=FADE)
-        txt(d, x + 52, 291, nm, 15, INK, True)
-    for x in (200, 330, 460):
-        ink(d, [(x, 290), (x + 26, 290)], w=1.0, col=FADE)
-    txt(d, 96, 340, '四名一鏈　節節相轉　尾落守宮', 11, FADE)
-    caption(d, 690, 96, '釋魚第十六　身有位', size=16)
-    seal(d, 690, 290)
+    """016 释鱼：四龙之辨——鳞、翼、角、无角。"""
+    txt(d, 380, 34, '釋魚第十六　四龍之辨', 14, FADE)
+    specs = [(104, 'lin', '蛟龍', '有鱗'), (270, 'yi', '應龍', '有翼'),
+             (436, 'jiao', '有角之龍', ''), (602, '', '無角之龍', '')]
+    for (x, kind, name, note) in specs:
+        dragon(d, x, 170, 132, 16, kind)
+        txt(d, x + 66, 216, name, 14, INK)
+        if note:
+            txt(d, x + 66, 238, note, 10, FADE)
+    ink(d, [(56, 272), (704, 272)], w=1.0, col=(200, 188, 172))
+    txt(d, 380, 296, '能高能下　能小能巨　能幽能明　能短能長', 12, FADE)
+    txt(d, 380, 320, '淵深是藏　敷和其光', 11, FADE)
+    txt(d, 380, 352, '鯸䱌河魠　鱺鰑鮦　鰱鱮　石首鯼　黑鯉謂之䱝', 11, FADE)
+    seal(d, 676, 116)
 
 def sc_niao(d):
     """017 释鸟：二足而羽/四足而毛，一道界。"""
