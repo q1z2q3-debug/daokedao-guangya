@@ -229,27 +229,27 @@ def sc_yue(d):
     seal(d, 676, 296)
 
 def sc_tian(d):
-    """008 释天：一天弧，四时四色，中为玉烛。"""
+    """008 释天：周天之度——四方宿度合为一周。"""
     import math
-    cx, cy, r = 380, 330, 300
-    pts = []
-    for i in range(41):
-        a = math.pi + i * math.pi / 40
-        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-    ink(d, pts, w=1.8, col=FADE)
-    txt(d, 380, 150, '蒼', 30, INK, True)
-    txt(d, 380, 186, '穹蒼・蒼天', 13, FADE)
-    cells = [('青陽', '春', 96, 96), ('朱明', '夏', 540, 96),
-             ('白藏', '秋', 96, 268), ('玄英', '冬', 540, 268)]
-    for (nm, ss, x, y) in cells:
-        box(d, x, y, x + 96, y + 52, w=1.4, col=FADE)
-        txt(d, x + 48, y + 22, nm, 19, INK, True)
-        txt(d, x + 48, y + 42, ss, 12, FADE)
-    dot(d, 380, 262, 3.4)
-    txt(d, 380, 284, '玉燭', 15, ZHE)
-    txt(d, 380, 306, '四氣和', 11, FADE)
-    caption(d, 690, 96, '釋天第八　四時以象', size=16)
-    seal(d, 690, 290)
+    def ell(cx, cy, r, n=48):
+        return [(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n)) for k in range(n + 1)]
+    txt(d, 380, 34, '釋天第八　周天之度', 14, FADE)
+    ink(d, ell(380, 118, 42), w=1.7, col=INK)
+    ink(d, ell(380, 118, 36), w=0.7, col=FADE)
+    for (dx, dy, ch) in [(0, -52, '北'), (0, 60, '南'), (-56, -6, '西'), (56, -6, '東')]:
+        txt(d, 380 + dx, 118 + dy, ch, 11, FADE)
+    txt(d, 380, 118, '周天', 14, ZHE)
+    ink(d, [(56, 196), (704, 196)], w=1.0, col=(200, 188, 172))
+    segs = [('東七宿', '七十五', 70, 197), ('南七宿', '一百十二', 197, 387),
+            ('西七宿', '八十', 387, 523), ('北七宿', '九十八', 523, 690)]
+    for (nm, deg, x0, x1) in segs:
+        ink(d, [(x0, 224), (x1, 224)], w=2.2, col=ZHE)
+        ink(d, [(x0, 218), (x0, 232)], w=1.0, col=FADE)
+        ink(d, [((x0 + x1) / 2, 219), ((x0 + x1) / 2, 235)], w=0.8, col=FADE)
+        txt(d, (x0 + x1) / 2, 210, deg, 12, INK)
+        txt(d, (x0 + x1) / 2, 254, nm, 12, FADE)
+    txt(d, 380, 306, '凡三百六十五度四分度之一', 13, FADE)
+    seal(d, 676, 288)
 
 def sc_di(d):
     """009 释地：四水横界，州名散置。"""
